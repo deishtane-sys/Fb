@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">LH QURAN AI</string>
+    <string name="app_tagline">Smart Tahsin, Tahfiz &amp; Tilawah Assistant</string>
+    <string name="school_name_default">SMP ISLAM TERPADU LUKMANUL HAKIM</string>
+    <string name="school_slogan_default">Qur\'ani, Cerdas, Berakhlak Mulia</string>
+    <string name="ai_status_disconnected">AI Belum Terhubung</string>
+    <string name="ai_needs_firebase_notice">Analisis bacaan otomatis Gemini memerlukan Firebase AI Logic. Aktifkan Firebase di AI Studio untuk menghubungkan AI tanpa API key manual.</string>
+    <string name="ai_disclaimer">AI merupakan asisten pembelajaran dan bukan pengganti guru Al-Qur\'an.</string>
+    <string name="mic_permission_rationale">Izin mikrofon diperlukan untuk merekam bacaan Al-Qur\'an Anda agar dapat diputar ulang dan dievaluasi oleh guru.</string>
+    <string name="content_desc_hero_banner">Latar geometris Islami LH QURAN AI</string>
+    <string name="content_desc_school_logo">Logo sekolah</string>
+    <string name="content_desc_record_button">Mulai atau hentikan perekaman bacaan</string>
+    <string name="content_desc_play_murottal">Putar audio murottal terverifikasi</string>
+    <string name="content_desc_play_recording">Putar rekaman suara siswa</string>
+    <string name="content_desc_empty_illustration">Ilustrasi Al-Qur\'an dan gelombang suara</string>
+</resources>

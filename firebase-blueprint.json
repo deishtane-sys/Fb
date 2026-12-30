@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated educator or student school identity settings stored per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "appName": { "type": "string", "description": "Custom application label." },
+        "schoolName": { "type": "string", "description": "School or institution name." },
+        "slogan": { "type": "string", "description": "School slogan." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "appName", "schoolName", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student record scoped to the authenticated user account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "nis": { "type": "string" },
+        "className": { "type": "string" },
+        "targetJuz": { "type": "integer" },
+        "completedJuz": { "type": "number" },
+        "parentName": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Write with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Write with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "fullName", "className", "targetJuz", "completedJuz", "createdAt", "updatedAt"]
+    },
+    "RecitationRecord": {
+      "title": "RecitationRecord",
+      "description": "Quran recitation analysis and teacher verification record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "className": { "type": "string" },
+        "modeName": { "type": "string", "enum": ["DETEKSI", "TAHSIN", "TAHFIZ", "UJIAN"] },
+        "surahNumber": { "type": "integer" },
+        "surahName": { "type": "string" },
+        "juz": { "type": "integer" },
+        "startAyah": { "type": "integer" },
+        "endAyah": { "type": "integer" },
+        "localRecordingPath": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "statusName": { "type": "string", "enum": ["CORRECT", "ERROR", "NEEDS_VERIFICATION", "UNREAD"] },
+        "aiConnected": { "type": "boolean" },
+        "aiSummary": { "type": "string" },
+        "scoreAccuracy": { "type": "integer" },
+        "scoreTajwid": { "type": "integer" },
+        "scoreMakhraj": { "type": "integer" },
+        "scoreMad": { "type": "integer" },
+        "scoreFluency": { "type": "integer" },
+        "totalScore": { "type": "number" },
+        "categoryLabel": { "type": "string" },
+        "teacherVerified": { "type": "boolean" },
+        "teacherNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "className", "modeName", "surahNumber", "surahName", "juz", "startAyah", "endAyah", "durationSeconds", "statusName", "aiConnected", "categoryLabel", "teacherVerified", "createdAt", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Quran exam record for Tahsin, Tahfiz, Tasmi', or Munaqasyah.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "className": { "type": "string" },
+        "juz": { "type": "integer" },
+        "surahNumber": { "type": "integer" },
+        "surahName": { "type": "string" },
+        "startAyah": { "type": "integer" },
+        "endAyah": { "type": "integer" },
+        "examType": { "type": "string", "enum": ["TAHSIN", "TAHFIZ", "TASMI", "MUNAQASYAH"] },
+        "targetScore": { "type": "integer" },
+        "finalScore": { "type": "number" },
+        "status": { "type": "string" },
+        "teacherNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "className", "juz", "surahNumber", "surahName", "startAyah", "endAyah", "examType", "targetScore", "status", "createdAt", "updatedAt"]
+    },
+    "TuntasProgress": {
+      "title": "TuntasProgress",
+      "description": "Monitoring record for the Tuntas 5 Juz school program.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "className": { "type": "string" },
+        "semester": { "type": "string" },
+        "targetJuzSemester": { "type": "number" },
+        "achievedJuz": { "type": "number" },
+        "setoranCount": { "type": "integer" },
+        "murajaahCount": { "type": "integer" },
+        "graduationStatus": { "type": "string" },
+        "lastActivityType": { "type": "string" },
+        "lastSurahNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "className", "semester", "targetJuzSemester", "achievedJuz", "setoranCount", "murajaahCount", "graduationStatus", "createdAt", "updatedAt"]
+    },
+    "ScheduleEvent": {
+      "title": "ScheduleEvent",
+      "description": "Scheduled Munaqasyah or Tasmi' event.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "eventType": { "type": "string" },
+        "studentOrClass": { "type": "string" },
+        "dateLabel": { "type": "string" },
+        "timeLabel": { "type": "string" },
+        "examinerName": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "eventType", "studentOrClass", "dateLabel", "timeLabel", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and school identity settings."
+    },
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student records managed by the authenticated user."
+    },
+    "/users/{userId}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/RecitationRecord" },
+      "description": "Quran recitation analysis and teacher verification records."
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Exam submissions and verification statuses."
+    },
+    "/users/{userId}/tuntas_progress/{progressId}": {
+      "schema": { "$ref": "#/entities/TuntasProgress" },
+      "description": "Program Tuntas 5 Juz monitoring logs."
+    },
+    "/users/{userId}/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ScheduleEvent" },
+      "description": "Munaqasyah and Tasmi' schedules."
+    }
+  }
+}

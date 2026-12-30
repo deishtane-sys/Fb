@@ -1,0 +1,6 @@
+{
+  "name": "LH QURAN AI",
+  "description": "Smart Tahsin, Tahfiz & Tilawah Assistant untuk SMP Islam Terpadu Lukmanul Hakim",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

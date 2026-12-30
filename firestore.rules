@@ -1,0 +1,228 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptScore(data, field) {
+      return !(field in data) || (data[field] is number && data[field] >= 0 && data[field] <= 100);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+        data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 80 &&
+        data.schoolName is string && data.schoolName.size() >= 1 && data.schoolName.size() <= 150 &&
+        isValidOptString(data, 'displayName', 100) &&
+        isValidOptString(data, 'slogan', 160) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudent(data, userId) {
+      return data.userId == userId &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+        data.className is string && data.className.size() >= 1 && data.className.size() <= 40 &&
+        data.targetJuz is int && data.targetJuz >= 1 && data.targetJuz <= 30 &&
+        data.completedJuz is number && data.completedJuz >= 0 && data.completedJuz <= 30 &&
+        isValidOptString(data, 'nis', 40) &&
+        isValidOptString(data, 'parentName', 120) &&
+        isValidOptString(data, 'notes', 500) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRecord(data, userId) {
+      return data.userId == userId &&
+        isValidOptString(data, 'studentDocId', 128) &&
+        data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+        data.className is string && data.className.size() >= 1 && data.className.size() <= 40 &&
+        data.modeName in ['DETEKSI', 'TAHSIN', 'TAHFIZ', 'UJIAN'] &&
+        data.surahNumber is int && data.surahNumber >= 1 && data.surahNumber <= 114 &&
+        data.surahName is string && data.surahName.size() >= 1 && data.surahName.size() <= 80 &&
+        data.juz is int && data.juz >= 1 && data.juz <= 30 &&
+        data.startAyah is int && data.startAyah >= 1 && data.startAyah <= 286 &&
+        data.endAyah is int && data.endAyah >= data.startAyah && data.endAyah <= 286 &&
+        isValidOptString(data, 'localRecordingPath', 500) &&
+        data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 7200 &&
+        data.statusName in ['CORRECT', 'ERROR', 'NEEDS_VERIFICATION', 'UNREAD'] &&
+        data.aiConnected is bool &&
+        isValidOptString(data, 'aiSummary', 1000) &&
+        isValidOptScore(data, 'scoreAccuracy') &&
+        isValidOptScore(data, 'scoreTajwid') &&
+        isValidOptScore(data, 'scoreMakhraj') &&
+        isValidOptScore(data, 'scoreMad') &&
+        isValidOptScore(data, 'scoreFluency') &&
+        isValidOptScore(data, 'totalScore') &&
+        data.categoryLabel is string && data.categoryLabel.size() <= 40 &&
+        data.teacherVerified is bool &&
+        isValidOptString(data, 'teacherNotes', 1000) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExam(data, userId) {
+      return data.userId == userId &&
+        isValidOptString(data, 'studentDocId', 128) &&
+        data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+        data.className is string && data.className.size() >= 1 && data.className.size() <= 40 &&
+        data.juz is int && data.juz >= 1 && data.juz <= 30 &&
+        data.surahNumber is int && data.surahNumber >= 1 && data.surahNumber <= 114 &&
+        data.surahName is string && data.surahName.size() >= 1 && data.surahName.size() <= 80 &&
+        data.startAyah is int && data.startAyah >= 1 && data.startAyah <= 286 &&
+        data.endAyah is int && data.endAyah >= data.startAyah && data.endAyah <= 286 &&
+        data.examType in ['TAHSIN', 'TAHFIZ', 'TASMI', 'MUNAQASYAH'] &&
+        data.targetScore is int && data.targetScore >= 0 && data.targetScore <= 100 &&
+        isValidOptScore(data, 'finalScore') &&
+        data.status is string && data.status.size() >= 1 && data.status.size() <= 40 &&
+        isValidOptString(data, 'teacherNotes', 1000) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTuntas(data, userId) {
+      return data.userId == userId &&
+        data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+        data.className is string && data.className.size() >= 1 && data.className.size() <= 40 &&
+        data.semester is string && data.semester.size() >= 1 && data.semester.size() <= 80 &&
+        data.targetJuzSemester is number && data.targetJuzSemester > 0 && data.targetJuzSemester <= 30 &&
+        data.achievedJuz is number && data.achievedJuz >= 0 && data.achievedJuz <= 30 &&
+        data.setoranCount is int && data.setoranCount >= 0 && data.setoranCount <= 10000 &&
+        data.murajaahCount is int && data.murajaahCount >= 0 && data.murajaahCount <= 10000 &&
+        data.graduationStatus is string && data.graduationStatus.size() >= 1 && data.graduationStatus.size() <= 40 &&
+        isValidOptString(data, 'lastActivityType', 40) &&
+        isValidOptString(data, 'lastSurahNote', 500) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSchedule(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.eventType is string && data.eventType.size() >= 1 && data.eventType.size() <= 40 &&
+        data.studentOrClass is string && data.studentOrClass.size() >= 1 && data.studentOrClass.size() <= 120 &&
+        data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 60 &&
+        data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 40 &&
+        isValidOptString(data, 'examinerName', 120) &&
+        data.status is string && data.status.size() >= 1 && data.status.size() <= 40 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'appName', 'schoolName', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'appName', 'schoolName', 'slogan', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'appName', 'schoolName', 'slogan', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /students/{studentId} {
+        allow get: if isOwner(userId) && isValidId(studentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(studentId) &&
+          incoming().keys().hasAll(['userId', 'fullName', 'className', 'targetJuz', 'completedJuz', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'fullName', 'nis', 'className', 'targetJuz', 'completedJuz', 'parentName', 'notes', 'createdAt', 'updatedAt']) &&
+          isValidStudent(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(studentId) &&
+          isValidStudent(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'nis', 'className', 'targetJuz', 'completedJuz', 'parentName', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(studentId);
+      }
+
+      match /records/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(recordId) &&
+          incoming().keys().hasAll(['userId', 'studentName', 'className', 'modeName', 'surahNumber', 'surahName', 'juz', 'startAyah', 'endAyah', 'durationSeconds', 'statusName', 'aiConnected', 'categoryLabel', 'teacherVerified', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'studentDocId', 'studentName', 'className', 'modeName', 'surahNumber', 'surahName', 'juz', 'startAyah', 'endAyah', 'localRecordingPath', 'durationSeconds', 'statusName', 'aiConnected', 'aiSummary', 'scoreAccuracy', 'scoreTajwid', 'scoreMakhraj', 'scoreMad', 'scoreFluency', 'totalScore', 'categoryLabel', 'teacherVerified', 'teacherNotes', 'createdAt', 'updatedAt']) &&
+          isValidRecord(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(recordId) &&
+          isValidRecord(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['localRecordingPath', 'statusName', 'aiSummary', 'scoreAccuracy', 'scoreTajwid', 'scoreMakhraj', 'scoreMad', 'scoreFluency', 'totalScore', 'categoryLabel', 'teacherVerified', 'teacherNotes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      match /exams/{examId} {
+        allow get: if isOwner(userId) && isValidId(examId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(examId) &&
+          incoming().keys().hasAll(['userId', 'studentName', 'className', 'juz', 'surahNumber', 'surahName', 'startAyah', 'endAyah', 'examType', 'targetScore', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'studentDocId', 'studentName', 'className', 'juz', 'surahNumber', 'surahName', 'startAyah', 'endAyah', 'examType', 'targetScore', 'finalScore', 'status', 'teacherNotes', 'createdAt', 'updatedAt']) &&
+          isValidExam(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(examId) &&
+          isValidExam(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['finalScore', 'status', 'teacherNotes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(examId);
+      }
+
+      match /tuntas_progress/{progressId} {
+        allow get: if isOwner(userId) && isValidId(progressId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(progressId) &&
+          incoming().keys().hasAll(['userId', 'studentName', 'className', 'semester', 'targetJuzSemester', 'achievedJuz', 'setoranCount', 'murajaahCount', 'graduationStatus', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'studentName', 'className', 'semester', 'targetJuzSemester', 'achievedJuz', 'setoranCount', 'murajaahCount', 'graduationStatus', 'lastActivityType', 'lastSurahNote', 'createdAt', 'updatedAt']) &&
+          isValidTuntas(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(progressId) &&
+          isValidTuntas(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['semester', 'targetJuzSemester', 'achievedJuz', 'setoranCount', 'murajaahCount', 'graduationStatus', 'lastActivityType', 'lastSurahNote', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(progressId);
+      }
+
+      match /schedules/{scheduleId} {
+        allow get: if isOwner(userId) && isValidId(scheduleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(scheduleId) &&
+          incoming().keys().hasAll(['userId', 'title', 'eventType', 'studentOrClass', 'dateLabel', 'timeLabel', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'eventType', 'studentOrClass', 'dateLabel', 'timeLabel', 'examinerName', 'status', 'createdAt', 'updatedAt']) &&
+          isValidSchedule(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(scheduleId) &&
+          isValidSchedule(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'eventType', 'studentOrClass', 'dateLabel', 'timeLabel', 'examinerName', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(scheduleId);
+      }
+    }
+  }
+}
